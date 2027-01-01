@@ -2,7 +2,7 @@
 
 Mark Watson · [doi:10.5281/zenodo.25857937](https://doi.org/10.5281/zenodo.25857937)
 
-Konyagin asked (Lev, Problem 5) whether every set $A$ of $n<\sqrt p$ residues modulo a prime $p$ has a sum $a+b$ with at most $Cn^{1-\varepsilon}$ ordered representations. This paper collects five results, each proved in Lean, and a Lean-checked limit of the method.
+Konyagin asked (Lev, Problem 5) whether every set $A$ of $n<\sqrt p$ residues modulo a prime $p$ has a sum $a+b$ with at most $Cn^{1-\varepsilon}$ ordered representations. This paper collects five results, each proved in Lean, and Lean-checked limits of the method.
 
 | Range | Bound on the least represented sum |
 |:--|:--|
@@ -12,11 +12,11 @@ Konyagin asked (Lev, Problem 5) whether every set $A$ of $n<\sqrt p$ residues mo
 | $\log n\le c\sqrt{\log p}$ | $e^{10^{20}}n^{1-1/(10^9(1+c^2))}$ |
 | $n_0\le n<\sqrt p$ | $n\exp(-c\min\{\log n/\log\log n,\sqrt{\log p/\log\log p}\})$ |
 
-The last section shows that past the scale $\log n\asymp\sqrt{\log p}$ no large subset of certain progressions fits the spacing $p/|A+A|$ under any dilation, while the whole set fits the largest gap of a suitable dilate. Konyagin's question remains open. The paper is [PAPER.md](PAPER.md) ([PDF](konyagin-problem.pdf)).
+The last section shows that the gap method cannot be pushed past $\log n\asymp\sqrt{\log p}$ by small doubling alone: for every $\varepsilon>0$ there are sets with $|A+A|\le n^{1+\varepsilon}$ in which, under every dilation, only $n^{o(1)}$ points fit even the largest gap of the sumset. This corrects the route suggested in the first version of the paper. Konyagin's question remains open. The paper is [PAPER.md](PAPER.md) ([PDF](konyagin-problem.pdf)).
 
 ## Lean
 
-The five results are in [konyagin-least-sum](https://github.com/mkwatson/konyagin-least-sum), [least-sum-entropy](https://github.com/mkwatson/least-sum-entropy), [konyagin-power](https://github.com/mkwatson/konyagin-power), [konyagin-endpoint](https://github.com/mkwatson/konyagin-endpoint) and [konyagin-range](https://github.com/mkwatson/konyagin-range). This repository holds the three finite estimates of the last section, in [KonyObs](KonyObs): `KonyObs.Proved.card_independent_tuples`, `KonyObs.Proved.exists_sparse_progression` and `KonyObs.Proved.exists_short_subset_of_box`. Each has the type of its statement in [KonyObs/Statement.lean](KonyObs/Statement.lean) by definitional equality and depends only on `propext`, `Classical.choice` and `Quot.sound`; [Check.lean](Check.lean) checks this. The deductions from them in the last section are on paper.
+The five results are in [konyagin-least-sum](https://github.com/mkwatson/konyagin-least-sum), [least-sum-entropy](https://github.com/mkwatson/least-sum-entropy), [konyagin-power](https://github.com/mkwatson/konyagin-power), [konyagin-endpoint](https://github.com/mkwatson/konyagin-endpoint) and [konyagin-range](https://github.com/mkwatson/konyagin-range). This repository holds the finite results of the last section: the estimates for boxes in [KonyObs](KonyObs) and the largest-gap obstruction in [KonyGap](KonyGap), whose main theorem is `KonyGap.Proved.exists_largest_gap_obstruction`. Each theorem has the type of its statement in [KonyObs/Statement.lean](KonyObs/Statement.lean) or [KonyGap/Statement.lean](KonyGap/Statement.lean) by definitional equality and depends only on `propext`, `Classical.choice` and `Quot.sound`; [Check.lean](Check.lean) checks this. The asymptotic deductions from them in the last section are on paper.
 
 ```
 lake exe cache get

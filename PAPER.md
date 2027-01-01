@@ -7,7 +7,7 @@ $$
  \exp(10^{20})\,n^{1-1/(10^9(1+c^2))}
  \qquad\text{if }\log n\le c\sqrt{\log p}.
 $$
-Near $\sqrt p$ we save a factor greater than every fixed power of $\log p$. Both estimates use a gap in a dilate of the sumset. For the power saving we keep all the points in one translate of a convex progression and use Fourier inversion. Near the upper end of the range we cut a short interval out of a covering progression and approximate a single generator. For $n\le(\log p)^d$ a different argument gives the bound $\binom{2d}{d}$, uniformly in a growing range of degrees. For $1/2<\alpha<1$ we construct progressions $A$ of size $n$ with $\log n\sim(\log p)^\alpha$. In every nonzero dilate of $A$, a subset whose pairwise differences are all shorter than the mean spacing $p/|A+A|$ has at most $n^{o(1)}$ points. Yet in a suitable dilate every difference of the whole set is shorter than the largest gap in its sumset. We formalize the finite estimates in Lean and deduce this distinction on paper.
+Near $\sqrt p$ we save a factor greater than every fixed power of $\log p$. Both estimates use a gap in a dilate of the sumset. For the power saving we keep all the points in one translate of a convex progression and use Fourier inversion. Near the upper end of the range we cut a short interval out of a covering progression and approximate a single generator. For $n\le(\log p)^d$ a different argument gives the bound $\binom{2d}{d}$, uniformly in a growing range of degrees. We also give a limitation of the gap argument. For each $\varepsilon>0$ and all $n$ with $C_\varepsilon\sqrt{\log p}\le\log n<\tfrac12\log p$ we construct a set $A$ of size $n$ with $|A+A|\le n^{1+\varepsilon}$. In every nonzero dilate of $A$, a subset whose differences are shorter than the largest cyclic spacing of the corresponding sumset has at most $\exp(C_\varepsilon\log p/\log n)$ points. This is $n^{o(1)}$ when $\log n/\sqrt{\log p}\to\infty$. A second construction gives the bound $\exp(C_\varepsilon\sqrt{\log p})$ even after deleting nearly half the set and recomputing the sumset. Both constructions have a uniquely represented sum. We formalize the finite results in Lean.
 
 ## 1. The problem and the ranges
 
@@ -68,6 +68,8 @@ $$
  f_j(p)+1\gg_h \frac{jX}{Y\log Y}\qquad(2\le j\le X^h).
 $$
 Her logarithms are binary. At $j=\lceil X\rceil$ her first branch applies for large $p$ and gives a lower bound of order $X^2/(Y\log Y)$. We shall obtain $f_{\lceil X\rceil}(p)\ge\lfloor X^{D_p}\rfloor$.
+
+The argument of §2 uses the mean spacing $p/|D|$ as a lower bound for the largest gap in a dilate of $D$. Could one extend the power saving beyond $L\asymp\sqrt X$ by using the largest gap of the very dilate in which one has found many points close together? In §8 we show that small doubling alone does not suffice. The point is that adjoining one element $x$ to a set $B$ puts a whole translate $B+x$ into its sumset. If each translate contributes few points to a given interval, many translates must meet it. We use this observation to fill the long gaps of every dilate of the sumset while keeping the points of the set itself thinly spread.
 
 ## 2. One gap and two ways to dilate
 
@@ -663,22 +665,24 @@ The arguments in §§4–5 import Grenfell’s [`Bukh.Rank.logarithmic_rank`](ht
 
 The exposition sometimes uses different intermediate estimates from the Lean proofs. In §3 the formal proof tests translations against $z\mapsto\min\{1,n^{3/2}\mu(z)\}$ in place of the indicator of $T$. In the first part of §5 it uses the weight $\sum_{j=0}^t\mathbf1_{j(S-S)}$. Adding a difference decreases the weight by at most one, and the value at zero is $t+1$. Thus each subset sum of $t$ differences has weight at least one, while the total weight is less than $2^t$. This explains the extra factor $t+1$ in the count there.
 
-The repository accompanying this paper contains the proofs of the three finite results in §8 under `KonyObs/`. The three proofs in `KonyObs.Proved` have types definitionally equal to the corresponding statements in `KonyObs`. They use only the three axioms above. The comparison (19), its consequences for packing, the lower bound for the repeated sum and the argument with the largest spacing are deductions on paper.
+The proofs for §8 are in this repository under `KonyObs/` and `KonyGap/`. The former contains the three estimates for boxes. The latter contains the lemma on shifts, the obstruction at the largest gap, its uniform version and the two results on deletion. The proofs in `KonyObs.Proved` and `KonyGap.Proved` have types definitionally equal to the corresponding statements in `KonyObs` and `KonyGap` and use only the three axioms above. The comparison (19), its consequences for repeated sums and packing, the dilation of the whole box and the asymptotic deductions are arguments on paper.
 
-## 8. The guaranteed spacing and the largest gap
+## 8. The largest gap in a dilate of the sumset
 
-Write $G_A(\rho)$ for the largest cyclic spacing between consecutive elements of $\rho\cdot D$, where $D=A+A$. For $\varnothing\ne S\subseteq A$ and $\rho\ne0$, the proof of (3) requires only
+For a nonempty set $F$ let $G_F(\rho)$ be the largest cyclic spacing between consecutive points of $\rho\cdot(F+F)$, with spacing $p$ for a singleton. We say that $S$ fits the gap at $\rho\ne0$ if
 $$
- \max_{u,v\in S}|\rho(u-v)|_p<G_A(\rho).
+ |\rho(u-v)|_p<G_F(\rho)\qquad(u,v\in S).
 $$
-Indeed, take $\rho w$ to be the left endpoint of a largest gap. In §2 we replaced $G_A(\rho)$ by its lower bound $p/|D|$ before choosing $\rho$. How much can this cost?
+The longest run of missing residues has length $G_F(\rho)-1$. Thus the strict inequality says exactly that there are $h$ consecutive missing residues and that each $\rho(u-v)$ has an integer representative of absolute value at most $h$ (`KonyGap.FitsGap`). For $F=A$ and $\varnothing\ne S\subseteq A$ this suffices for (3). Take $\rho w$ to be the left endpoint of a largest gap and use the disjoint translates of §2.
+
+In the previous version of this paper we proposed finding $n^{2\varepsilon}$ such points whenever $|D|\le n^{1+\varepsilon}$ and $L\le X^\alpha$, for some $1/2<\alpha<1$ and $0<\varepsilon<1/2$. This would give $\nu(A)\le n^{1-\varepsilon}$ by (3), with the mean giving the same bound for larger sumsets. This route does not work. The counterexample comes from a small change to the boxes we used there.
 
 For an integer $H\ge1$ put
 $$
  M_A(H)=\max\{|S|:S\subseteq A,\ \exists\rho\in\mathbb F_p^\times,\
  |\rho(u-v)|_p<p/H\ \text{for all }u,v\in S\}.
 $$
-We shall see that $M_A(|D|)$ can be as small as $n^{o(1)}$ even when all the differences of $A$ fit the largest gap in a suitable dilate. We first give the three finite results proved in Lean.
+We shall see that $M_A(|D|)$ can be as small as $n^{o(1)}$ even when all the differences of $A$ fit the largest gap in a suitable dilate. The following estimates explain both phenomena.
 
 ### Three estimates for a box
 
@@ -734,7 +738,7 @@ $$
 
 ### How much fits at the guaranteed spacing?
 
-The rest of this section consists of deductions on paper. Suppose $n^4\le p$ and let $\mathcal B$ consist of all images $f_g(B_m)$ with $f_g$ injective on $B_{2m-1}$. For each of them $|D|=N$ and
+Suppose $n^4\le p$ and let $\mathcal B$ consist of all images $f_g(B_m)$ with $f_g$ injective on $B_{2m-1}$. For each of them $|D|=N$ and
 $$
  b=\delta_m L,\qquad \delta_m=\frac{\log(2-1/m)}{\log m}\in(0,1).
 $$
@@ -769,7 +773,7 @@ $$
 $$
 To see this, first observe that the size hypothesis implies $X\le n$. Otherwise $L<\log X\le\sqrt X$, and both entries in the minimum exceed $L$ since $a\ge\log 2>1/2$ and $b<L$. Now put $R=|n^6(S-S)|$. If $2R\le p$ then $\log(2R)\le X\le n$. The dilation lemma of §2 gives a multiplier at radius $p/n^2$, contradicting the two interval bounds. Thus the repeated sum itself can be too large for (5), however one chooses $S$ above the indicated size.
 
-### Using the actual largest gap
+### A dilate in which the whole box fits
 
 Fix $1/2<\alpha<1$ and take $d=\lfloor X^\alpha/a\rfloor$. Then $L\sim X^\alpha$, so $4L\le X$ eventually and $L/\sqrt X\to\infty$. For these sparse progressions we have $M_A(N)=n^{o(1)}$, yet the whole box fits the actual largest gap in a suitable dilate.
 
@@ -779,14 +783,183 @@ $$
 $$
 We may therefore take $S=A$ in (3) and obtain $\nu(A)\le N/n=n^{\delta_m}$. In fact $\nu(A)=1$. If $f_g(x)+f_g(y)=0$ for $x,y\in B_m$, injectivity on $B_{2m-1}$ gives $x+y=0$ over the integers, whence $x=y=0$.
 
-Thus beyond the square root range, the hypothesis $|D|\le n^{1+\varepsilon}$ alone cannot guarantee even $n^{\varepsilon}$ points satisfying (2). The main open question for this method is whether one can choose the multiplier and the subset together, using the largest gap of that same dilate. Are there constants $1/2<\alpha<1$ and $0<\varepsilon<1/2$ for which the following holds? For every sufficiently large prime $p$ and every $A$ with $L\le X^\alpha$ and $|D|\le n^{1+\varepsilon}$, there exist $\rho\ne0$ and $S\subseteq A$ such that
-$$
- |S|\ge n^{2\varepsilon},\qquad
- \max_{u,v\in S}|\rho(u-v)|_p<G_A(\rho).
-$$
-Then (3) would give $\nu(A)\le |D|/|S|\le n^{1-\varepsilon}$, and the mean gives the same saving when $|D|>n^{1+\varepsilon}$. It would suffice to argue under the contrary assumption $\nu(A)>n^{1-\varepsilon}$, which already excludes the boxes above. Does (1) hold throughout $n<\sqrt p$?
+### Filling the gaps
 
-At the other end, how far can $d$ grow while $\nu(A)\le B_d$ holds throughout $n\le X^d$? In §6 the repeated doubling of the experiment makes the length bound doubly exponential in $d$. Can one select complementary blocks with a smaller loss?
+Suppose we adjoin a point $x$ to a box $B$. To put a sum in an interval $I$ it suffices that $B+x$ meet $I$. The number of choices of $x$ is $|I-B|$. The less a translate can contribute to $I$, the larger this difference set must be. Thus the very estimate that made it hard to fit many points of the box in a short interval makes it easy to fill long gaps in the sumset.
+
+*Lemma on shifts* (`KonyGap.Proved.exists_thin_shifts`). Let $|B|=s$ and suppose every interval of length $w$ meets every nonzero dilate of $B$ in at most $M$ points, where $M>0$. If the positive integers $r,k,w$ satisfy
+$$
+ rsw\ge4pXM,\qquad 2p^2\bigl(r(2w+1)\bigr)^k\le p^k,             \tag{20}
+$$
+there is a set $R$ of at most $r$ points such that for all $\rho\ne0$ and all $t$,
+$$
+ (\rho\cdot(B+R))\cap I(t,w)\ne\varnothing,\qquad
+ |(\rho\cdot R)\cap I(t,2w+1)|<k.
+$$
+
+*Proof.* Fix $\rho,t$. The second inequality in (20) gives $2w+1<p$. As $x$ runs through the field,
+$$
+ \sum_x |(\rho\cdot B+\rho x)\cap I(t,w)|=sw.
+$$
+Each term is at most $M$, so at least $sw/M$ choices of $x$ give a nonempty intersection. Draw $r$ independent uniform residues and let $R$ be the set of values drawn. The probability of missing the interval is at most $\exp(-rsw/(pM))\le p^{-4}$. To have $k$ distinct points of $\rho\cdot R$ in the longer interval requires $k$ distinct draw positions. The probability is at most $(r(2w+1)/p)^k\le1/(2p^2)$. Summing over the $p(p-1)$ choices of $\rho,t$ gives less than one.
+
+The first probability estimate alone shows how little we need to change the preceding example. Call that box $B$, put $s=|B|$ and take $w=\lfloor p/s\rfloor$. With $M=\exp(3\sqrt{aX})$ and $r=\lceil8XM\rceil$ we have $rsw\ge4pXM$. We can therefore adjoin at most $r=s^{o(1)}$ points so that every spacing in every nonzero dilate of the new sumset is at most $w$, since a larger spacing would leave $w$ consecutive residues empty. If $S$ fits the gap at $\rho$ and $v\in S$, then $\rho\cdot S\subseteq I(\rho v-w,2w+1)$. Thus at most $M+r=s^{o(1)}$ points fit. Even the number of new sums is at most $sr+r^2=o(|B+B|)$ since $|B+B|=s^{1+\delta_m}$.
+
+To reduce the bound to $\exp(O_\varepsilon(X/L))$ we must also control how many of the new points lie in one interval. This is the purpose of the second inequality in (20).
+
+*Theorem* (`KonyGap.Proved.exists_largest_gap_obstruction`). For every $\varepsilon>0$ there is a $C>0$ such that for every prime $p$ and integer $n$ with
+$$
+ C\sqrt X\le L,\qquad n^2<p,
+$$
+there exists $A\subseteq\mathbb F_p$ of size $n$ with $|D|\le n^{1+\varepsilon}$ and $r_A(2z)=1$ for some $z\in A$, for which
+$$
+ S\subseteq A,\quad \rho\ne0,\quad
+ |\rho(u-v)|_p<G_A(\rho)\quad(u,v\in S)
+ \quad\Longrightarrow\quad |S|\le\exp(CX/L).                    \tag{21}
+$$
+
+In particular, take $n=\lfloor\exp(X^\alpha)\rfloor$ for any fixed $1/2<\alpha<1$. Then $L\le X^\alpha$ and $CX/L=o(L)$. Even choosing $S$ and $\rho$ together gives fewer than $n^{2\varepsilon}$ points for large $p$. Since $|D|\ge n$, the quotient $|D|/|S|$ in (3) is at least $n^{1-o(1)}$ for every nonempty choice.
+
+*Proof.* We choose a box with at least $n$ points and reserve some of the $n$ places for shifts. It will be convenient to bound the number of points in an interval even for the doubled box. We shall use this extra information below.
+
+Put $\eta=\min(\varepsilon,1/2)$ and fix $m$ so large that $\delta_m\le\eta/16$. Take $b=m^d$ to be the first power of $m$ at least $2n$. Set
+$$
+ N=(2m-1)^d=b^{1+\delta_m},\qquad J=\lceil n^{1+\eta/4}\rceil,
+ \qquad w=\lfloor p/J\rfloor.
+$$
+Since $2L<X$ and $C\sqrt X\le L$, we have $L>2C^2$ and $X\le L^2/C^2$. We may therefore impose any fixed lower bound on $L$ by increasing $C$. In particular $b<2mn$ gives $N\le n^{1+\eta/8}$, and $2J<p$.
+
+Write $a'=\log(2m-1)$, $K=32a'/\eta$ and $M=\exp(KX/L)$. We claim that for some $g$ the set $P=f_g(B_m)$ has at least $n$ points, the only vector in $B_{2m-1}$ mapping to zero is zero, and
+$$
+ |(\rho\cdot(P+P))\cap I(t,2w+1)|\le M\qquad(\rho\ne0,\ t\in\mathbb F_p).
+ \tag{22}
+$$
+We cannot assume $b^4\le p$ here. For uniform $g$ the expected number of colliding unordered pairs in $B_m$ is $\binom b2/p<2m^2$. Each fibre of size $q\ge1$ contributes $\binom q2\ge q-1$ pairs, so the probability of fewer than $n$ images is at most $2m^2/n$. The chance that a nonzero doubled digit vector maps to zero is at most $N/p$. Thus the probability of either failure tends to zero.
+
+For (22) repeat the independent tuple count above on $B_{2m-1}$ with $H=J$, $\lambda=\log(J/N)\ge\eta L/8$, $z=16a'X/(\eta L)$ and $j=\lceil z/a'\rceil$. Then $j\ge3$, $j\lambda\ge2X$ and $8e^z\le M$. If $j>d$ the whole box has fewer than $e^z$ vectors. Otherwise the probability that some interval of length $2w+1$ in some nonzero dilate contains the images of at least $8e^z$ vectors is at most
+$$
+ p^2(5/8)^j e^{-j(z+\lambda)}<1/4.
+$$
+This proves the claim. Since $0\in P$, (22) applies to $P$ itself. Also $|P+P|,|P-P|\le N$ by counting digits.
+
+Choose
+$$
+ r=\lceil16JXM/n\rceil,\qquad k=\lceil8X/L\rceil.
+$$
+We have $r\le n^{\eta/2}$ for $C$ sufficiently large. Indeed $\log r\le(\eta/4)L+KX/L+O(\log X)$, where $KX/L\le KL/C^2$ and $\log X\le2\log L$. Take $B\subseteq P$ of size $s=\lceil n/2\rceil$. Since $w\ge p/(2J)$ we have $rsw\ge4pXM$. Also
+$$
+ r(2w+1)/p\le3r/J\le n^{-1/2},\qquad n^{-k/2}\le p^{-4}.
+$$
+Thus (20) supplies $R$. Enlarge $B\cup R$ to a set $E$ of size $n-1$ using points of $P$, which is possible since $s+r\le n-1$ and $|P|\ge n$. As $|E+E|<p$ and $p$ is odd, we can choose $z$ with $2z\notin E+E$. Then $A=E\cup\{z\}$ has size $n$ and only $z+z$ represents $2z$. Since $A\subseteq P\cup R\cup\{z\}$,
+$$
+ |D|\le N+b(r+1)+(r+1)^2\le n^{1+\varepsilon}
+$$
+for large $L$. Every interval of length $w$ meets $\rho\cdot(B+R)$, so $G_A(\rho)\le w$. If $v\in S$ in (21), then
+$$
+ \rho\cdot S\subseteq I(\rho v-w,2w+1).
+$$
+By (22) the dilate of $P$ contributes at most $M$ points. The shifts contribute at most $k-1$ by the lemma, and $z$ adds at most one. Increasing $C$ gives $M+k\le\exp(CX/L)$, as required.
+
+### Counting distinct sums
+
+We can arrange that the intervals used to bound the gap contain nearly the expected number of distinct sums. The idea is to make the translates $B+x$ disjoint and numerous enough to account for almost all of $D$.
+
+*Uniform version* (`KonyGap.Proved.exists_uniform_sumset`). In the theorem, possibly increasing $C$, put $U=\exp(CX/L)$. We may choose $A$ with the same properties and an integer $1\le w\le p$ such that $w|D|/p\le X^4U$ and
+$$
+ \begin{aligned}
+ |(\rho\cdot A)\cap I(t,2w+1)|&\le U,\\
+ \left|\,|(\rho\cdot D)\cap I(t,\ell)|-\frac{\ell|D|}p\,\right|
+ &\le\frac{\ell|D|}{pX}\qquad(w\le\ell\le p)
+ \end{aligned}                                                    \tag{23}
+$$
+for all $\rho\ne0$ and all $t$. At $\ell=w$ the lower bound is positive, so (23) implies (21).
+
+*Proof.* Keep $P,J,w,M,k$ from the proof of (21). This time put
+$$
+ V=X^4M^2,\qquad r=\lceil JV/n\rceil,\qquad s=n-r.
+$$
+Again $r\le n^{\eta/2}$, since $\log r\le(\eta/4)L+2KX/L+O(\log X)$. Take $B\subseteq P$ of size $s$ containing zero. Draw $r$ independent uniform residues $x_i$ and put $R=\{x_1,\ldots,x_r\}$, $A=B\cup R$.
+
+The chance that two of the translates $B+x_i$ meet is at most $r^2N/p\le n^{-1+9\eta/8}$, since their shifts must differ by an element of $B-B$. The chance that some $x_i$ belongs to $B\cup(-B)$ or that some $x_i+x_j=0$, including $i=j$, is at most $(2rs+r^2)/p=o(1)$. Outside these events the shifts are distinct, $|A|=n$ and $|B+R|=sr$. The choice of $g$ ensures that $0+0$ is the only representation of zero in $B+B$, so it remains unique in $D$.
+
+To bound the contribution of $R+R$, fix $\rho,t$ and consider the vectors $e_i+e_j$ in $\mathbb F_p^r$ for which $\rho(x_i+x_j)\in I(t,2w+1)$. The evaluations of $k$ linearly independent vectors on the random vector of shifts are independent uniform residues. The probability that such a family occurs for any $\rho,t$ is at most
+$$
+ p^2\left(\frac{r^2(2w+1)}p\right)^k
+ \le p^2(3r^2/J)^k\le p^2 n^{-k/2}\le p^{-2},
+$$
+since $3r^2/J\le3n^{-1+3\eta/4}$. Otherwise a basis chosen from the vectors uses fewer than $2k$ indices, and every vector in their span vanishes off these indices. Thus at most $4k^2$ distinct sums occur in the interval. Considering the independent vectors $2e_i$ at multiplier $\rho/2$ gives fewer than $k$ points of $\rho\cdot R$ there. Together with (22) this gives at most $M+k\le U$ points of $\rho\cdot A$ in the interval.
+
+It remains to count the mixed sums. For fixed $\rho,t$ and $w\le\ell\le2w$, the count with multiplicity
+$$
+ T=\sum_{i=1}^r |(\rho\cdot B+\rho x_i)\cap I(t,\ell)|
+$$
+is a sum of independent variables in $[0,M]$ with total mean $\mu=sr\ell/p\ge V/4$. Here we used $s\ge n/2$ and $w\ge p/(2J)$. For $0<\theta\le1$ we have
+$$
+ \Pr(|T-\mu|>\theta\mu)\le2\exp(-\theta^2\mu/(4M)).             \tag{24}
+$$
+Indeed, for each summand divided by $M$, say $Z$, convexity gives $\mathbb E e^{vZ}\le\exp((e^v-1)\mathbb E Z)$. Multiply these inequalities and apply Markov’s inequality to $e^{v(T-\mu)/M}$ with $v=\pm\theta/2$, using $e^v-1-v\le v^2$ for $|v|\le1$.
+
+With $\theta=1/(4X)$ the right side of (24) is at most $2\exp(-X^2M/256)$. Even summed over $p^3$ tests this tends to zero. We made all estimates before conditioning on disjointness, so we may fix a choice avoiding all exceptional events.
+
+Now $T$ counts distinct mixed sums. The sums in $B+B$ and $R+R$ add at most $M+4k^2\le2M\le\theta\mu$ further points. The count in $\rho\cdot D$ is therefore between $(1-\theta)sr\ell/p$ and $(1+2\theta)sr\ell/p$. Partitioning an interval into blocks of length $w$ and adding any remainder to the last block extends both bounds to $w\le\ell\le p$. In particular
+$$
+ sr\le |D|\le(1+2\theta)sr\le 2n^{1+\eta/2}\le n^{1+\varepsilon}.
+$$
+Thus replacing $sr$ by $|D|$ in the mean gives relative error at most $3\theta$. Finally $w|D|/p\le2nr/J\le4V\le X^4U$ on increasing $C$.
+
+### Recomputing the gap after deletions
+
+In this example $r=o(n)$, yet deleting $R$ leaves only $B+B$, of size at most $N=o(sr)$ since $sr\ge JV/2$. Some mixed sums may themselves belong to $B+B$. Could we first discard a small part of $A$ and use a gap of the remaining sumset? We show that even deleting nearly half the points need not suffice. This time we distribute whole translates of a box so that $A$ itself has nearly equal counts in intervals of a suitable length.
+
+*Theorem* (`KonyGap.Proved.exists_majority_obstruction`). For each $\varepsilon>0$, with the same range of $p,n$ as in (21) and a suitable $C$, there is a set $A$ of size $n$ with $|D|\le n^{1+\varepsilon}$ and a uniquely represented double such that for every $F\subseteq A$ with $2|F|>(1+1/X)n$,
+$$
+ S\subseteq A,\quad \rho\ne0,\quad
+ |\rho(u-v)|_p<G_F(\rho)\quad(u,v\in S)
+ \quad\Longrightarrow\quad |S|\le\exp(C\sqrt X).                \tag{25}
+$$
+The gap is computed in $\rho\cdot(F+F)$, but $S$ may use any points of $A$. The bound is again $n^{o(1)}$ when $L/\sqrt X\to\infty$.
+
+*Proof.* Suppose first that every interval of length $w$ in every nonzero dilate of $A$ contains between $(1-\theta)\mu$ and $(1+2\theta)\mu$ points, where $\theta=1/(8X)$ and $\mu>0$. If $I=I(t,w)$ misses $\rho\cdot(F+F)$, count pairs $(f,x)\in F\times A$ with $\rho(f+x)\in I$. For each $f$ the interval $I-\rho f$ gives at least $(1-\theta)\mu$ choices of $x$. All lie outside $F$. For each such $x$ the interval $I-\rho x$ gives at most $(1+2\theta)\mu$ choices of $f$. Hence
+$$
+ (1-\theta)|F|\le(1+2\theta)(n-|F|),\qquad
+ \frac{2|F|}n\le1+\frac{3\theta}{2+\theta}<1+\frac1X.
+$$
+Thus one estimate for $A$ gives $G_F(\rho)\le w$ simultaneously for every $F$ in (25).
+
+Keep $m,\eta$ as in (21), put $a=\log m$ and now choose
+$$
+ M=e^{4\sqrt{aX}},\qquad T=M^2,\qquad b=m^d\le n/T<mb,
+ \qquad w=\lfloor p/b\rfloor,\qquad r=\lfloor(n-1)/b\rfloor.
+$$
+Since $\log T\le8\sqrt a\,L/C$, we may take $C$ large enough that $d\ge1$, $T/2\le r\le mT$ and $(r+2)^2\le n^{\eta/2}$. Choose $B=f_g(B_m)$ of size $b$ such that each nonzero dilate meets every interval of length $2w+1$ in at most $M$ points. Indeed, collisions on $B_m$ cost at most $\binom b2/p<1/2$ in probability. In the independent tuple estimate take $H=b$, $\lambda=0$, $z=2\sqrt{aX}$ and $j=\lceil z/a\rceil$. Then $jz\ge4X$ and $8e^z\le M$, so the interval condition costs at most a further quarter.
+
+Choose $r$ independent uniform translates of $B$. The probability of any overlap is at most $r^2 b^{1+\delta_m}/p=o(1)$ by counting difference digits. In a given dilate and interval of length $w$, the count with multiplicity has mean $\mu=rbw/p\ge r/2\ge T/4$. Each translate contributes at most $M$, so (24) bounds the probability of a deviation greater than $\theta\mu$ by
+$$
+ 2\exp(-M/(1024X^2))=o(p^{-2}).
+$$
+We may therefore choose disjoint translates satisfying all the interval estimates at once.
+
+Fill out their union to $n-1$ points with part of one more disjoint translate. Such a translate exists since fewer than $nb<p$ shifts are forbidden. Adjoin a last point with a uniquely represented double as in (21). These additions increase each count by at most $M+1\le\theta\mu$, giving the bounds required at the start of the proof. Since $0\in B$, the final point also lies in a translate of $B$. Thus
+$$
+ |D|\le(r+2)^2 b^{1+\delta_m}\le n^{1+\varepsilon}.
+$$
+Fixing $v\in S$ puts $\rho\cdot S$ inside $I(\rho v-w,2w+1)$, where the $r+2$ translates contribute at most $(r+2)M\le2m e^{12\sqrt{aX}}\le e^{C\sqrt X}$ points. This proves (25).
+
+The limiting fraction $1/2$ is sharp. In any cyclic group of order $p\ge1$, for every $A$ and integer $0\le 2t<p$ there are $S\subseteq F\subseteq A$ with
+$$
+ p|F|\ge t|A|,\qquad p|S|\ge(p-2t)|F|
+$$
+such that $S$ fits a gap of $F+F$ at multiplier one (`KonyGap.Proved.exists_subsets_below_half`). For $t=0$ or $A=\varnothing$ take both sets empty, using $h=0$ in `KonyGap.FitsGap`. Otherwise intersect $A$ with an interval of length $t$ chosen by averaging over its starting point. The resulting $F$ satisfies the first bound and $F+F$ lies in $2t-1$ consecutive residues. At least $p-2t+1$ consecutive residues are empty. Intersect $F$ with an interval of length $p-2t$ by the same averaging argument. This gives the second bound and all differences have representatives of absolute value at most $p-2t-1$.
+
+For fixed $0<\tau<1/2$, taking $t=\lfloor(1-\tau)p/2\rfloor$ retains at least $(1/2-\tau)n$ points for large $p$ and gives $|S|\ge\tau|F|$. These arguments leave open what happens at exactly half and do not cover every strict majority.
+
+### Two open questions
+
+In the sparse range, how far can $d$ grow while $\nu(A)\le B_d$ holds throughout $n\le X^d$? In §6 the repeated doubling of the experiment makes the length bound doubly exponential in $d$. Can one select complementary blocks with a smaller loss?
+
+For the power saving, what can one deduce from a lower bound on the multiplicity of every sum? The examples in (21) and (25) have $\nu(A)=1$. In the construction of (23) the mixed sums account for a proportion $1-o(1)$ of $D$, although at most $2rn=o(n^2)$ ordered pairs use a shift.
+
+Suppose instead that $\nu(A)>n^{1-\varepsilon}$. Then $|D|<n^{1+\varepsilon}$, and deleting any $j$ points with $2j\le n^{1-\varepsilon}$ leaves the whole sumset unchanged, since each point occurs in at most two ordered representations of any given sum. Can one use this hypothesis to find $\rho\ne0$ and $S\subseteq A$ with $|S|\ge n^{2\varepsilon}$ fitting the gap at $\rho$? By (3) this would give $\nu(A)\le |D|/|S|<n^{1-\varepsilon}$, a contradiction. Even for $L\le X^\alpha$ with some fixed $1/2<\alpha<1$ and $0<\varepsilon<1/2$ this would extend the range of §5. Konyagin’s question (1) for the full range $n<\sqrt p$ remains open.
 
 ## References
 

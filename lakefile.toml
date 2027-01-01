@@ -1,6 +1,6 @@
 name = "konyobs"
 version = "0.1.0"
-defaultTargets = ["KonyObs"]
+defaultTargets = ["KonyObs", "KonyGap"]
 
 [leanOptions]
 autoImplicit = false
@@ -15,3 +15,11 @@ rev = "v4.35.0"
 [[lean_lib]]
 name = "KonyObs"
 globs = ["KonyObs.+"]
+
+[[lean_lib]]
+name = "KonyGap"
+globs = ["KonyGap.+"]
+
+[[lean_lib]]
+name = "KonyBohr"
+globs = ["KonyBohr.+"]
