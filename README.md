@@ -1,6 +1,6 @@
 # Konyagin's least represented sum in a prime cyclic group
 
-Mark Watson
+Mark Watson · [doi:10.5281/zenodo.25857937](https://doi.org/10.5281/zenodo.25857937)
 
 Konyagin asked (Lev, Problem 5) whether every set $A$ of $n<\sqrt p$ residues modulo a prime $p$ has a sum $a+b$ with at most $Cn^{1-\varepsilon}$ ordered representations. This paper collects five results, each proved in Lean, and a Lean-checked limit of the method.
 
